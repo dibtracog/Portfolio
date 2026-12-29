@@ -93,6 +93,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Next.js', 'TypeScript', 'sql.js (WASM)', 'SQLite', 'Seeded Benchmarks'],
     videoSrc: '/videos/telemetry.mp4',
     posterSrc: '/videos/telemetry-poster.jpg',
+    hasAudio: true,
     links: [
       { label: 'Try Live in Browser', href: 'https://telemetry-puce-two.vercel.app', primary: true },
       { label: 'GitHub', href: 'https://github.com/dibtracog/telemetry' },
@@ -191,6 +192,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['React', 'Vite', 'IndexedDB', 'Supabase', 'Google Drive OAuth', 'Vitest'],
     videoSrc: '/videos/manager.mp4',
     posterSrc: '/videos/manager-poster.jpg',
+    hasAudio: true,
     links: [
       { label: 'Try Live App', href: 'https://manager-598.vercel.app', primary: true },
       { label: 'GitHub', href: 'https://github.com/dibtracog/Manager' },
