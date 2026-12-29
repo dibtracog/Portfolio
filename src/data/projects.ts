@@ -60,6 +60,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Shopify 2.0', 'Liquid', 'JavaScript', 'CSS', 'Private UPI QR App', 'Python CSV'],
     videoSrc: '/videos/decorin.mp4',
     posterSrc: '/videos/decorin-poster.jpg',
+    hasAudio: true,
     links: [
       { label: 'Visit Live Storefront', href: 'https://decorinofficial.myshopify.com/', primary: true },
       { label: 'Shopify Theme Repo', href: 'https://github.com/dibtracog/Decorin' },
