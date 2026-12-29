@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import {
   ArrowDownRight,
   ArrowUp,
@@ -10,6 +10,7 @@ import {
 import { PROFILE } from './data/profile';
 import { PROJECTS } from './data/projects';
 import { DemoVideo } from './components/DemoVideo';
+import { Fireflies } from './components/Fireflies';
 
 function Github({ className = 'h-4 w-4 shrink-0' }: { className?: string }) {
   return (
@@ -39,6 +40,10 @@ const APPROACH = [
 
 export default function App() {
   const headerRef = useRef<HTMLElement | null>(null);
+  const [firefliesOn, setFirefliesOn] = useState(() => {
+    if (typeof window === 'undefined') return true;
+    return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+  });
 
   // Fallback for browsers without CSS container scroll-state queries
   useEffect(() => {
@@ -60,7 +65,9 @@ export default function App() {
   }, []);
 
   return (
-    <div id="top" className="min-h-screen bg-zinc-950 text-zinc-100">
+    <div id="top" className="relative min-h-screen text-zinc-100">
+      <Fireflies enabled={firefliesOn} />
+
       {/* Compact single-row sticky header (auto-hides on scroll down) */}
       <header
         ref={headerRef}
@@ -74,7 +81,7 @@ export default function App() {
             {PROFILE.name}
           </a>
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-6 text-xs font-medium text-zinc-400">
+          <nav aria-label="Primary navigation" className="flex items-center gap-5 text-xs font-medium text-zinc-400 sm:gap-6">
             <a href="#work" className="transition-colors hover:text-zinc-100">
               Work
             </a>
@@ -90,11 +97,26 @@ export default function App() {
               GitHub
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500" strokeWidth={1.75} />
             </a>
+            <button
+              type="button"
+              onClick={() => setFirefliesOn((prev) => !prev)}
+              aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
+              title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06] active:scale-[0.96]"
+            >
+              <span
+                className={
+                  firefliesOn
+                    ? 'h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_8px_rgba(253,230,138,0.85)] transition-all duration-200'
+                    : 'h-1.5 w-1.5 rounded-full bg-zinc-600 transition-all duration-200'
+                }
+              />
+            </button>
           </nav>
         </div>
       </header>
 
-      <main>
+      <main className="relative z-10">
         {/* Editorial Hero + 5-Project Quick-Jump Index */}
         <section className="mx-auto max-w-5xl px-5 pt-16 pb-14 md:px-8 md:pt-24 md:pb-20">
           <p className="font-mono text-xs text-zinc-400">
@@ -337,7 +359,7 @@ export default function App() {
       </main>
 
       {/* Quiet Footer */}
-      <footer className="border-t border-white/[0.08]">
+      <footer className="relative z-10 border-t border-white/[0.08]">
         <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-10 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between md:px-8">
           <p>
             <span className="font-medium text-zinc-200">{PROFILE.name}</span> · {PROFILE.location}
