@@ -63,7 +63,6 @@ export const PROJECTS: ProjectItem[] = [
     hasAudio: true,
     links: [
       { label: 'Open Storefront', href: 'https://decorinofficial.myshopify.com/', primary: true },
-      { label: 'Source', href: 'https://github.com/dibtracog/Decorin' },
     ],
   },
   {
