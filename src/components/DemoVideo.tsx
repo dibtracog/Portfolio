@@ -123,8 +123,8 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-[2px] border border-[#262520] bg-[#141412]">
-        <div className="aspect-video w-full overflow-hidden bg-[#141412]">
+      <div className="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-zinc-900">
+        <div className="aspect-video w-full overflow-hidden bg-zinc-900">
           <video
             ref={inlineRef}
             src={src}
@@ -139,13 +139,13 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
           />
         </div>
 
-        {/* Sharp compact control dock */}
-        <div className="absolute right-2.5 bottom-2.5 flex items-center gap-px border border-[#262520] bg-[#0B0B0A]/85 p-0.5 backdrop-blur-sm">
+        {/* Compact floating control dock */}
+        <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg border border-white/10 bg-zinc-950/75 p-1 backdrop-blur-md">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={playing ? `Pause ${title} demo` : `Play ${title} demo`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center text-[#ECEBE4] transition-colors hover:bg-[#1E1D19] hover:text-[#F2C94C] active:scale-[0.96]"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
           >
             {playing ? (
               <Pause className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
@@ -159,12 +159,12 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               type="button"
               onClick={toggleMute}
               aria-label={muted ? `Unmute ${title} demo` : `Mute ${title} demo`}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center text-[#ECEBE4] transition-colors hover:bg-[#1E1D19] active:scale-[0.96]"
+              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
             >
               {muted ? (
-                <VolumeX className="h-3.5 w-3.5 shrink-0 text-[#8A887E]" strokeWidth={1.75} />
+                <VolumeX className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               ) : (
-                <Volume2 className="h-3.5 w-3.5 shrink-0 text-[#F2C94C]" strokeWidth={1.75} />
+                <Volume2 className="h-3.5 w-3.5 shrink-0 text-amber-200" strokeWidth={1.75} />
               )}
             </button>
           )}
@@ -173,7 +173,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
             type="button"
             onClick={openModal}
             aria-label={`Expand ${title} demo video`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center text-[#ECEBE4] transition-colors hover:bg-[#1E1D19] hover:text-[#F2C94C] active:scale-[0.96]"
+            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
           >
             <Maximize2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           </button>
@@ -188,9 +188,9 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
         onClose={handleDialogClose}
         {...({ closedby: 'any' } as Record<string, string>)}
       >
-        <div className="overflow-hidden rounded-[3px] border border-[#262520] bg-[#0B0B0A] shadow-2xl shadow-black/60">
-          <div className="flex items-center justify-between border-b border-[#262520] px-4 py-3">
-            <h1 id={titleId} className="font-display text-sm font-bold tracking-wide text-[#ECEBE4] uppercase">
+        <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black/50">
+          <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
+            <h1 id={titleId} className="text-sm font-medium tracking-tight text-zinc-100">
               {title}
             </h1>
             <button
@@ -198,7 +198,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               onClick={closeModal}
               autoFocus
               aria-label="Close video modal"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center border border-[#262520] text-[#ECEBE4] transition-colors hover:border-[#F2C94C] hover:text-[#F2C94C] active:scale-[0.96]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
             >
               <X className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             </button>
@@ -210,7 +210,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               poster={poster}
               controls
               playsInline
-              className="aspect-video w-full bg-[#0B0B0A]"
+              className="aspect-video w-full bg-zinc-950"
             />
           )}
         </div>

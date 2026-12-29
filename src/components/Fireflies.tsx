@@ -41,10 +41,10 @@ interface Firefly {
 }
 
 const PALETTE: [number, number, number][] = [
-  [242, 201, 76],  // #F2C94C
-  [251, 227, 138], // #FBE38A
-  [246, 213, 107], // #F6D56B
-  [232, 185, 58],  // #E8B93A
+  [253, 230, 138], // #FDE68A
+  [246, 201, 120], // #F6C978
+  [252, 231, 162], // #FCE7A2
+  [245, 186, 99],  // #F5BA63
 ];
 
 const TRAIL_LENGTH = 9;
