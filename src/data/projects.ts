@@ -158,6 +158,7 @@ export const PROJECTS: ProjectItem[] = [
     stack: ['Next.js', 'TypeScript', 'Supabase pg_cron', 'Web Push / VAPID', 'PWA'],
     videoSrc: '/videos/diet-tracker.mp4',
     posterSrc: '/videos/diet-tracker-poster.jpg',
+    hasAudio: true,
     links: [
       { label: 'Try Live Demo (No Login)', href: 'https://diet-tracker-demo.vercel.app', primary: true },
       { label: 'GitHub', href: 'https://github.com/dibtracog/Diet-Tracker' },
