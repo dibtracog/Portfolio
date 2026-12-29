@@ -41,7 +41,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Commercial E-Commerce',
     badge: '175+ Commits',
     summary:
-      'Live Shopify Online Store 2.0 storefront built for DecorIn, a Jaipur home-decor initiative. Includes the Jaipur city pincode gate, zero-app moderated reviews, and a deterministic SHA-256 UPI QR checkout flow.',
+      'Live Shopify Online Store 2.0 storefront for a Jaipur home-decor brand. Ships with a city pincode gate, zero-app moderated reviews, and deterministic SHA-256 UPI QR checkout.',
     constraint:
       'Shopify Checkout Rules require Shopify Plus, and review/UPI apps charge recurring fees that kill early margins.',
     engineering:
@@ -74,7 +74,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Data & Forecasting App',
     badge: 'Benchmarked',
     summary:
-      'An app that tracks daily clues and outcomes, makes bold calibrated predictions you try to beat, and keeps everything local. The web demo runs the full SQLite engine inside the browser via WebAssembly (sql.js).',
+      'Local-first forecasting app that makes bold, calibrated predictions from daily clues and outcomes. Runs the full SQLite engine directly inside the browser via WebAssembly (sql.js).',
     constraint:
       'Naive habit predictors blow up on outlier spikes, overfit early noise, and take weeks to adapt when a routine reverses.',
     engineering:
@@ -106,7 +106,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Native Desktop Utility',
     badge: 'Windows Release',
     summary:
-      'A tiny C# / .NET Framework 4.8 tray app built with Windows’ built-in csc.exe compiler. Auto-logs into the BITS Pilani FortiGate captive portal, sends keepalives, and recovers cleanly after sleep or drops.',
+      'Tiny C# / .NET Framework 4.8 tray utility compiled with Windows’ built-in csc.exe. Auto-logs into the BITS Pilani FortiGate portal, maintains keepalives, and recovers cleanly after sleep.',
     constraint:
       'Campus FortiGate portals drop silently, wake-from-sleep stalls auth, and Cloudflare WARP tunnels hijack captive-portal HTTP probes.',
     engineering:
@@ -139,7 +139,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Mobile-First PWA',
     badge: '$0 AI Cost',
     summary:
-      'A fast Android-friendly tracker for meals, water, weight, and habits. This demo runs in login-free local browser mode—open Paste to try importing a structured meal JSON reply instantly.',
+      'Mobile-first nutrition tracker for meals, water, weight, and habits running in login-free demo mode. Open Paste to test importing a structured meal JSON reply instantly.',
     constraint:
       'Embedded vision-LLM APIs cost real money per meal photo, and Vercel Hobby lacks frequent 5-minute cron jobs for reminders.',
     engineering:
@@ -172,7 +172,7 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Productivity OS',
     badge: 'Local-First',
     summary:
-      'A social-feed-style task and knowledge workstation designed to eliminate decision fatigue: dump text, voice notes, screenshots, or PDFs in under 3 seconds without picking categories, then upvote or check off.',
+      'Social-feed-style task and knowledge workstation built to remove capture friction. Dump text, voice notes, screenshots, or PDFs in under 3 seconds without picking categories.',
     constraint:
       'Traditional to-do apps stall at capture time, while cloud-only sync risks corrupting user media blobs or dropping edits across browser tabs.',
     engineering:
