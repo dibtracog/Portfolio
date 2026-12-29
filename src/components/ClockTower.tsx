@@ -14,7 +14,7 @@ export function ClockTower({ className = '' }: { className?: string }) {
         className="absolute inset-0"
         style={{
           background:
-            'radial-gradient(42% 46% at 50% 34%, rgba(245, 208, 97, 0.22) 0%, rgba(201, 149, 44, 0.08) 42%, transparent 72%)',
+            'radial-gradient(46% 50% at 50% 34%, rgba(245, 208, 97, 0.34) 0%, rgba(201, 149, 44, 0.14) 44%, transparent 74%)',
         }}
       />
 
@@ -26,22 +26,22 @@ export function ClockTower({ className = '' }: { className?: string }) {
       >
         <defs>
           <linearGradient id="towerGoldFill" x1="320" y1="24" x2="320" y2="690" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#F5D061" stopOpacity="0.46" />
-            <stop offset="28%" stopColor="#D4A136" stopOpacity="0.30" />
-            <stop offset="68%" stopColor="#8F671B" stopOpacity="0.16" />
-            <stop offset="100%" stopColor="#060605" stopOpacity="0" />
+            <stop offset="0%" stopColor="#FBE38A" stopOpacity="0.62" />
+            <stop offset="30%" stopColor="#F2C94C" stopOpacity="0.44" />
+            <stop offset="68%" stopColor="#C4922A" stopOpacity="0.24" />
+            <stop offset="100%" stopColor="#060605" stopOpacity="0.04" />
           </linearGradient>
 
           <linearGradient id="towerEdge" x1="320" y1="20" x2="320" y2="660" gradientUnits="userSpaceOnUse">
-            <stop offset="0%" stopColor="#FBE38A" stopOpacity="0.68" />
-            <stop offset="45%" stopColor="#F5D061" stopOpacity="0.34" />
-            <stop offset="85%" stopColor="#C9952C" stopOpacity="0.12" />
+            <stop offset="0%" stopColor="#FFF0B8" stopOpacity="0.92" />
+            <stop offset="45%" stopColor="#F5D061" stopOpacity="0.56" />
+            <stop offset="85%" stopColor="#D4A136" stopOpacity="0.26" />
             <stop offset="100%" stopColor="#060605" stopOpacity="0" />
           </linearGradient>
 
           <radialGradient id="clockGlow" cx="50%" cy="50%" r="50%">
-            <stop offset="0%" stopColor="#FFF5CC" stopOpacity="0.78" />
-            <stop offset="48%" stopColor="#F5D061" stopOpacity="0.34" />
+            <stop offset="0%" stopColor="#FFF6D6" stopOpacity="0.92" />
+            <stop offset="48%" stopColor="#F5D061" stopOpacity="0.48" />
             <stop offset="100%" stopColor="#F5D061" stopOpacity="0" />
           </radialGradient>
         </defs>

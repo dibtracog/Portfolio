@@ -96,15 +96,15 @@ export function AboutPage({
         <section className="relative overflow-hidden border-b border-white/[0.07]">
           <div className="relative mx-auto flex min-h-[540px] max-w-5xl items-center px-5 py-16 sm:min-h-[600px] sm:px-8 sm:py-24">
             {/* Golden Clock Tower silhouette layer */}
-            <ClockTower className="absolute -bottom-2 left-1/2 h-[440px] w-[420px] -translate-x-1/2 opacity-55 sm:h-[560px] sm:w-[540px] sm:opacity-70 lg:left-auto lg:right-[-24px] lg:h-[620px] lg:w-[580px] lg:translate-x-0 lg:opacity-90" />
+            <ClockTower className="absolute -bottom-2 left-1/2 h-[480px] w-[460px] -translate-x-1/2 opacity-90 sm:h-[580px] sm:w-[560px] md:left-auto md:right-[-16px] md:h-[620px] md:w-[590px] md:translate-x-0 md:opacity-100" />
 
-            {/* Soft dark scrim so foreground copy stays razor sharp over the golden tower */}
+            {/* Gentle readability fade only behind the text side, leaving the golden tower bright */}
             <div
               aria-hidden="true"
               className="pointer-events-none absolute inset-0"
               style={{
                 background:
-                  'linear-gradient(90deg, rgba(6,6,5,0.92) 0%, rgba(6,6,5,0.72) 48%, rgba(6,6,5,0.18) 100%)',
+                  'radial-gradient(56% 72% at 24% 52%, rgba(6,6,5,0.72) 0%, rgba(6,6,5,0.34) 55%, rgba(6,6,5,0.04) 100%)',
               }}
             />
 
