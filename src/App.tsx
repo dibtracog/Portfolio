@@ -5,6 +5,7 @@ import { PROJECTS, type ProjectItem } from './data/projects';
 import { Fireflies } from './components/Fireflies';
 import { ProjectDetail } from './components/ProjectDetail';
 import { AboutPage } from './components/AboutPage';
+import { ContactPage } from './components/ContactPage';
 
 function GithubIcon({ className = 'h-4 w-4 shrink-0' }: { className?: string }) {
   return (
@@ -33,13 +34,14 @@ interface ZoomState {
   expanded: boolean;
 }
 
-type RouteView = 'home' | 'about' | string;
+type RouteView = 'home' | 'about' | 'contact' | string;
 
 function getRouteFromHash(): RouteView {
   if (typeof window === 'undefined') return 'home';
   const raw = window.location.hash.replace(/^#/, '').trim();
   if (!raw) return 'home';
   if (raw === 'about') return 'about';
+  if (raw === 'contact') return 'contact';
   return PROJECTS.some((p) => p.id === raw) ? raw : 'home';
 }
 
@@ -54,12 +56,16 @@ export default function App() {
   const zoomTimerRef = useRef<number | null>(null);
 
   const isAbout = route === 'about';
+  const isContact = route === 'contact';
   const activeIndex = useMemo(
-    () => (route !== 'home' && route !== 'about' ? PROJECTS.findIndex((p) => p.id === route) : -1),
+    () =>
+      route !== 'home' && route !== 'about' && route !== 'contact'
+        ? PROJECTS.findIndex((p) => p.id === route)
+        : -1,
     [route]
   );
   const activeProject = activeIndex >= 0 ? PROJECTS[activeIndex] : null;
-  const isHome = !isAbout && !activeProject;
+  const isHome = !isAbout && !isContact && !activeProject;
 
   // Lock viewport scrollbars strictly on the main Firefly Liquid homepage
   useEffect(() => {
@@ -97,6 +103,12 @@ export default function App() {
   const navigateToAbout = () => {
     window.location.hash = 'about';
     setRoute('about');
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const navigateToContact = () => {
+    window.location.hash = 'contact';
+    setRoute('contact');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -185,6 +197,13 @@ export default function App() {
                 className="cursor-pointer font-mono text-xs tracking-[0.06em] text-[#E4DFCE] uppercase transition-colors hover:text-[#F5D061] sm:text-[13px]"
               >
                 About
+              </button>
+              <button
+                type="button"
+                onClick={navigateToContact}
+                className="cursor-pointer font-mono text-xs tracking-[0.06em] text-[#E4DFCE] uppercase transition-colors hover:text-[#F5D061] sm:text-[13px]"
+              >
+                Contact
               </button>
 
               <a
@@ -324,6 +343,16 @@ export default function App() {
           firefliesOn={firefliesOn}
           onToggleFireflies={toggleFireflies}
           onBack={handleBackHome}
+          onOpenContact={navigateToContact}
+        />
+      )}
+
+      {isContact && (
+        <ContactPage
+          firefliesOn={firefliesOn}
+          onToggleFireflies={toggleFireflies}
+          onBack={handleBackHome}
+          onOpenAbout={navigateToAbout}
         />
       )}
 
@@ -336,6 +365,7 @@ export default function App() {
           onToggleFireflies={toggleFireflies}
           onBack={handleBackHome}
           onOpenAbout={navigateToAbout}
+          onOpenContact={navigateToContact}
           onSelectProject={navigateToProject}
         />
       )}

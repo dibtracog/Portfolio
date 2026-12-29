@@ -19,6 +19,7 @@ interface ProjectDetailProps {
   onToggleFireflies: () => void;
   onBack: () => void;
   onOpenAbout: () => void;
+  onOpenContact: () => void;
   onSelectProject: (id: string) => void;
 }
 
@@ -30,6 +31,7 @@ export function ProjectDetail({
   onToggleFireflies,
   onBack,
   onOpenAbout,
+  onOpenContact,
   onSelectProject,
 }: ProjectDetailProps) {
   const primaryLink = project.links.find((l) => l.primary) ?? project.links[0];
@@ -63,6 +65,13 @@ export function ProjectDetail({
               className="hidden cursor-pointer font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061] sm:inline"
             >
               About
+            </button>
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="hidden cursor-pointer font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061] md:inline"
+            >
+              Contact
             </button>
             <a
               href={PROFILE.githubUrl}

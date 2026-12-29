@@ -14,12 +14,14 @@ interface AboutPageProps {
   firefliesOn: boolean;
   onToggleFireflies: () => void;
   onBack: () => void;
+  onOpenContact: () => void;
 }
 
 export function AboutPage({
   firefliesOn,
   onToggleFireflies,
   onBack,
+  onOpenContact,
 }: AboutPageProps) {
   return (
     <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
@@ -41,7 +43,14 @@ export function AboutPage({
             About
           </span>
 
-          <div className="flex items-center justify-end gap-3">
+          <div className="flex items-center justify-end gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={onOpenContact}
+              className="hidden cursor-pointer font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061] sm:inline"
+            >
+              Contact
+            </button>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
@@ -108,7 +117,7 @@ export function AboutPage({
             First year Electronics and Communication student at BITS Pilani, Pilani Campus. I build fast with AI tools, focus on real constraints and edge-case debugging, and keep every demo live without login walls.
           </p>
 
-          <div className="mt-8 flex flex-wrap items-center justify-center gap-2.5">
+          <div className="mt-8 flex flex-wrap items-center justify-center gap-3">
             <a
               href={PROFILE.githubUrl}
               target="_blank"
@@ -119,25 +128,6 @@ export function AboutPage({
               <span>GitHub (@{PROFILE.handle})</span>
               <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} />
             </a>
-            {PROFILE.xUrl && (
-              <a
-                href={PROFILE.xUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-[#060605]/50 px-5 py-3 font-mono text-xs text-[#E4DFCE] backdrop-blur-sm transition-colors hover:border-[#F5D061]/70 hover:text-[#F5D061]"
-              >
-                <span>X (@ChetanAgarwal__)</span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              </a>
-            )}
-            {PROFILE.email && (
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#060605]/50 px-5 py-3 font-mono text-xs text-[#E4DFCE] backdrop-blur-sm transition-colors hover:border-[#F5D061]/70 hover:text-[#F5D061]"
-              >
-                {PROFILE.email}
-              </a>
-            )}
           </div>
         </section>
       </main>
