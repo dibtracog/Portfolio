@@ -13,7 +13,7 @@ export const PROFILE = {
   status: 'Open to product and frontend internships.',
   location: 'BITS Pilani',
   githubUrl: 'https://github.com/dibtracog',
-  email: '' as string,
-  xUrl: '' as string,
+  email: 'f20261722@pilani.bits-pilani.ac.in' as string,
+  xUrl: 'https://x.com/ChetanAgarwal__' as string,
   linkedinUrl: '' as string,
 } as const;
