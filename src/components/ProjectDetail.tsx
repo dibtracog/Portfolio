@@ -40,21 +40,23 @@ export function ProjectDetail({
     <div className="relative z-10 min-h-screen">
       {/* Clean minimal header */}
       <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#060605]/80 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-4xl items-center justify-between gap-4 px-5">
-          <button
-            type="button"
-            onClick={onBack}
-            className="inline-flex cursor-pointer items-center gap-2 font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061]"
-          >
-            <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            <span>Back</span>
-          </button>
+        <div className="mx-auto grid h-16 max-w-4xl grid-cols-3 items-center px-5">
+          <div className="flex justify-start">
+            <button
+              type="button"
+              onClick={onBack}
+              className="inline-flex cursor-pointer items-center gap-2 rounded-full px-2 py-1 font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061]"
+            >
+              <ArrowLeft className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <span>Back</span>
+            </button>
+          </div>
 
-          <span className="font-mono text-[11px] tracking-widest text-[#9A9587] tabular-nums">
+          <span className="text-center font-mono text-[11px] tracking-widest text-[#9A9587] tabular-nums">
             <span className="text-[#F5D061]">{project.index}</span> / 05
           </span>
 
-          <div className="flex items-center gap-3 sm:gap-4">
+          <div className="flex items-center justify-end gap-3 sm:gap-4">
             <button
               type="button"
               onClick={onOpenAbout}
@@ -66,10 +68,10 @@ export function ProjectDetail({
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5D061]/35 bg-[#F5D061]/[0.08] px-3 py-1.5 font-mono text-xs font-medium text-[#F5D061] transition-colors hover:bg-[#F5D061] hover:text-[#060605] sm:text-sm"
+              className="inline-flex items-center gap-1.5 rounded-full border border-[#F5D061]/40 bg-[#F5D061]/[0.09] px-3.5 py-1.5 font-mono text-xs font-medium text-[#F5D061] transition-all hover:bg-[#F5D061] hover:text-[#060605] active:scale-[0.98] sm:px-4 sm:text-[13px]"
             >
               <GithubIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
-              <span>GitHub</span>
+              <span className="hidden sm:inline">GitHub</span>
               <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
             </a>
             <button
@@ -77,7 +79,7 @@ export function ProjectDetail({
               onClick={onToggleFireflies}
               aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
               title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/[0.06]"
             >
               <span
                 aria-hidden="true"

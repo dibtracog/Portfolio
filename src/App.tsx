@@ -191,7 +191,7 @@ export default function App() {
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-2 rounded-lg border border-[#F5D061]/40 bg-[#F5D061]/[0.09] px-3.5 py-1.5 font-mono text-xs font-medium tracking-[0.04em] text-[#F5D061] transition-colors hover:bg-[#F5D061] hover:text-[#060605] sm:px-4 sm:py-2 sm:text-sm"
+                className="inline-flex items-center gap-2 rounded-full border border-[#F5D061]/40 bg-[#F5D061]/[0.09] px-4 py-1.5 font-mono text-xs font-medium tracking-[0.04em] text-[#F5D061] transition-all hover:bg-[#F5D061] hover:text-[#060605] active:scale-[0.98] sm:px-5 sm:py-2 sm:text-sm"
               >
                 <GithubIcon className="h-4 w-4 shrink-0" />
                 <span>GitHub</span>
@@ -203,7 +203,7 @@ export default function App() {
                 onClick={toggleFireflies}
                 aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
                 title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-full transition-colors hover:bg-white/[0.06]"
               >
                 <span
                   aria-hidden="true"
@@ -324,7 +324,6 @@ export default function App() {
           firefliesOn={firefliesOn}
           onToggleFireflies={toggleFireflies}
           onBack={handleBackHome}
-          onSelectProject={navigateToProject}
         />
       )}
 
