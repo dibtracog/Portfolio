@@ -22,9 +22,9 @@ export function AboutPage({
   onBack,
 }: AboutPageProps) {
   return (
-    <div className="relative z-10 min-h-dvh">
+    <div className="relative z-10 flex h-dvh flex-col overflow-hidden">
       {/* Mathematically centered 3-column header */}
-      <header className="sticky top-0 z-30 border-b border-white/[0.06] bg-[#060605]/75 backdrop-blur-md">
+      <header className="relative z-30 shrink-0 border-b border-white/[0.06] bg-[#060605]/75 backdrop-blur-md">
         <div className="mx-auto grid h-16 max-w-5xl grid-cols-3 items-center px-5 sm:px-8">
           <div className="flex justify-start">
             <button
@@ -72,17 +72,17 @@ export function AboutPage({
         </div>
       </header>
 
-      {/* Single-screen stage: About Me info centered directly in front of the golden BITS Pilani Clock Tower silhouette */}
-      <main className="relative flex min-h-[calc(100dvh-64px)] items-center justify-center overflow-hidden px-5 py-12">
-        <ClockTower className="absolute inset-x-0 bottom-0 mx-auto h-[min(86vh,700px)] w-[min(96vw,840px)] opacity-90" />
+      {/* Single-screen stage: About Me info centered cleanly below the clock face over the golden BITS Pilani Clock Tower silhouette */}
+      <main className="relative flex min-h-0 flex-1 items-end justify-center overflow-hidden px-5 pb-12 sm:pb-20">
+        <ClockTower className="absolute inset-x-0 bottom-0 mx-auto h-[min(90vh,760px)] w-[min(96vw,900px)] opacity-92" />
 
-        {/* Subtle centered radial scrim so text pops crisply without dimming the tower silhouette */}
+        {/* Subtle radial scrim behind the lower text band so the canopy and clock face shine unobstructed */}
         <div
           aria-hidden="true"
           className="pointer-events-none absolute inset-0"
           style={{
             background:
-              'radial-gradient(48% 42% at 50% 50%, rgba(6,6,5,0.72) 0%, rgba(6,6,5,0.36) 56%, rgba(6,6,5,0) 100%)',
+              'radial-gradient(54% 40% at 50% 68%, rgba(6,6,5,0.82) 0%, rgba(6,6,5,0.48) 58%, rgba(6,6,5,0) 100%)',
           }}
         />
 
