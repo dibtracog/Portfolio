@@ -6,9 +6,16 @@ interface DemoVideoProps {
   poster: string;
   title: string;
   hasAudio?: boolean;
+  autoPlayOnMount?: boolean;
 }
 
-export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoProps) {
+export function DemoVideo({
+  src,
+  poster,
+  title,
+  hasAudio = false,
+  autoPlayOnMount = false,
+}: DemoVideoProps) {
   const titleId = useId();
   const inlineRef = useRef<HTMLVideoElement | null>(null);
   const modalVideoRef = useRef<HTMLVideoElement | null>(null);
@@ -20,27 +27,14 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
 
   useEffect(() => {
     const el = inlineRef.current;
-    if (!el) return;
+    if (!el || !autoPlayOnMount) return;
 
-    const prefersReducedMotion = () =>
-      window.matchMedia('(prefers-reduced-motion: reduce)').matches;
-
-    const io = new IntersectionObserver(
-      (entries) => {
-        const entry = entries[0];
-        if (entry?.isIntersecting) {
-          if (prefersReducedMotion()) return;
-          el.play().then(() => setPlaying(true)).catch(() => setPlaying(false));
-        } else {
-          el.pause();
-          setPlaying(false);
-        }
-      },
-      { threshold: 0.35 }
-    );
-    io.observe(el);
-    return () => io.disconnect();
-  }, []);
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+    el.muted = true;
+    el.play()
+      .then(() => setPlaying(true))
+      .catch(() => setPlaying(false));
+  }, [autoPlayOnMount, src]);
 
   // Light-dismiss fallback for browsers without native <dialog closedby="any">
   useEffect(() => {
@@ -62,9 +56,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
       pressedOutside = isOutside(e);
     };
     const onPointerUp = (e: PointerEvent) => {
-      if (pressedOutside && isOutside(e)) {
-        dialog.close();
-      }
+      if (pressedOutside && isOutside(e)) dialog.close();
       pressedOutside = false;
     };
 
@@ -123,8 +115,8 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
 
   return (
     <>
-      <div className="group relative overflow-hidden rounded-xl border border-white/[0.08] bg-zinc-900">
-        <div className="aspect-video w-full overflow-hidden bg-zinc-900">
+      <div className="portal-card-shadow group relative overflow-hidden rounded-xl bg-[#0E0E0C]">
+        <div className="aspect-video w-full overflow-hidden bg-[#0E0E0C]">
           <video
             ref={inlineRef}
             src={src}
@@ -132,25 +124,27 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
             muted={muted}
             loop
             playsInline
-            preload="metadata"
+            preload="auto"
             onClick={togglePlay}
+            onPlay={() => setPlaying(true)}
+            onPause={() => setPlaying(false)}
             className="h-full w-full cursor-pointer object-cover"
             aria-label={`${title} demo video`}
           />
         </div>
 
-        {/* Compact floating control dock */}
-        <div className="absolute right-3 bottom-3 flex items-center gap-0.5 rounded-lg border border-white/10 bg-zinc-950/75 p-1 backdrop-blur-md">
+        {/* Floating compact controls */}
+        <div className="absolute right-3 bottom-3 flex items-center gap-1 rounded-lg border border-white/10 bg-[#060605]/80 p-1 backdrop-blur-md">
           <button
             type="button"
             onClick={togglePlay}
             aria-label={playing ? `Pause ${title} demo` : `Play ${title} demo`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#F3EFE4] transition-colors hover:bg-white/10 hover:text-[#F5D061] active:scale-[0.96]"
           >
             {playing ? (
-              <Pause className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <Pause className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             ) : (
-              <Play className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+              <Play className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             )}
           </button>
 
@@ -159,12 +153,15 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               type="button"
               onClick={toggleMute}
               aria-label={muted ? `Unmute ${title} demo` : `Mute ${title} demo`}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
+              className="flex h-8 cursor-pointer items-center gap-1.5 rounded-md px-2 text-xs font-medium text-[#F3EFE4] transition-colors hover:bg-white/10 active:scale-[0.96]"
             >
               {muted ? (
-                <VolumeX className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                <>
+                  <VolumeX className="h-4 w-4 shrink-0 text-[#B8B3A2]" strokeWidth={1.75} />
+                  <span className="hidden font-mono text-[10px] text-[#F5D061] sm:inline">SOUND</span>
+                </>
               ) : (
-                <Volume2 className="h-3.5 w-3.5 shrink-0 text-amber-200" strokeWidth={1.75} />
+                <Volume2 className="h-4 w-4 shrink-0 text-[#F5D061]" strokeWidth={1.75} />
               )}
             </button>
           )}
@@ -173,7 +170,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
             type="button"
             onClick={openModal}
             aria-label={`Expand ${title} demo video`}
-            className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md text-zinc-200 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
+            className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md text-[#F3EFE4] transition-colors hover:bg-white/10 hover:text-[#F5D061] active:scale-[0.96]"
           >
             <Maximize2 className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
           </button>
@@ -188,9 +185,9 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
         onClose={handleDialogClose}
         {...({ closedby: 'any' } as Record<string, string>)}
       >
-        <div className="overflow-hidden rounded-2xl border border-white/10 bg-zinc-950 shadow-2xl shadow-black/50">
+        <div className="overflow-hidden rounded-2xl border border-[#F5D061]/20 bg-[#0A0A08] shadow-2xl shadow-black/70">
           <div className="flex items-center justify-between border-b border-white/[0.08] px-5 py-3.5">
-            <h1 id={titleId} className="text-sm font-medium tracking-tight text-zinc-100">
+            <h1 id={titleId} className="font-display text-sm font-bold tracking-tight text-[#F3EFE4]">
               {title}
             </h1>
             <button
@@ -198,7 +195,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               onClick={closeModal}
               autoFocus
               aria-label="Close video modal"
-              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-zinc-300 transition-colors hover:bg-white/10 hover:text-white active:scale-[0.98]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-lg border border-white/10 text-[#F3EFE4] transition-colors hover:border-[#F5D061]/60 hover:text-[#F5D061] active:scale-[0.96]"
             >
               <X className="h-4 w-4 shrink-0" strokeWidth={1.75} />
             </button>
@@ -210,7 +207,7 @@ export function DemoVideo({ src, poster, title, hasAudio = false }: DemoVideoPro
               poster={poster}
               controls
               playsInline
-              className="aspect-video w-full bg-zinc-950"
+              className="aspect-video w-full bg-[#060605]"
             />
           )}
         </div>

@@ -2,10 +2,8 @@
 
 @layer base {
   html {
-    container-type: scroll-state;
     scroll-behavior: smooth;
-    font-family: "Inter", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
-    font-feature-settings: "cv02", "cv03", "cv04", "cv11";
+    font-family: "Plus Jakarta Sans", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -15,91 +13,53 @@
   }
 
   body {
-    background-color: #09090b; /* zinc-950 */
-    color: #f4f4f5; /* zinc-100 */
+    background-color: #060605;
+    color: #F3EFE4;
     overflow-x: clip;
   }
 
   code, pre, .font-mono {
-    font-family: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
-  }
-
-  :target,
-  [id] {
-    scroll-margin-top: 5rem;
+    font-family: "IBM Plex Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
   }
 }
 
-.font-serif-accent {
-  font-family: "Instrument Serif", Georgia, serif;
+html.home-locked,
+body.home-locked {
+  height: 100%;
+  overflow: hidden;
+}
+
+.font-display {
+  font-family: "Archivo", system-ui, -apple-system, sans-serif;
 }
 
 .tabular-nums {
   font-variant-numeric: tabular-nums;
 }
 
-/* Compact header that hides on downward scroll and returns immediately on upward scroll */
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 30;
+/* Soft ambient glow on project portals */
+.portal-card-shadow {
+  box-shadow:
+    0 24px 60px -18px rgba(0, 0, 0, 0.9),
+    0 0 0 1px rgba(245, 208, 97, 0.2),
+    0 0 42px -14px rgba(245, 208, 97, 0.22);
 }
 
-@media (prefers-reduced-motion: no-preference) {
-  .site-header {
-    transition: transform 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
+.portal-trigger:hover .portal-card-shadow,
+.portal-trigger:focus-visible .portal-card-shadow {
+  box-shadow:
+    0 32px 72px -16px rgba(0, 0, 0, 0.94),
+    0 0 0 1px rgba(245, 208, 97, 0.55),
+    0 0 64px -10px rgba(245, 208, 97, 0.36);
 }
 
-@container scroll-state((scrolled: bottom) and (scrollable: top)) {
-  .site-header:not(:focus-within) {
-    transform: translateY(-100%);
-  }
+/* Subtle film grain over canvas */
+.film-grain {
+  background-image: radial-gradient(rgba(255, 244, 200, 0.85) 0.5px, transparent 0.5px);
+  background-size: 4px 4px;
 }
 
-.site-header.is-hidden:not(:focus-within) {
-  transform: translateY(-100%);
-}
-
-/* Progressive disclosure via native <details> */
-details.tech-notes > summary {
-  list-style: none;
-}
-
-details.tech-notes > summary::-webkit-details-marker {
-  display: none;
-}
-
-details.tech-notes::details-content {
-  interpolate-size: allow-keywords;
-  overflow: clip;
-  contain: layout;
-}
-
-details.tech-notes:not([open])::details-content {
-  block-size: 0;
-}
-
-details.tech-notes .notes-chevron {
-  rotate: 0deg;
-}
-
-details.tech-notes[open] .notes-chevron {
-  rotate: 90deg;
-}
-
-@media (prefers-reduced-motion: no-preference) {
-  details.tech-notes .notes-chevron {
-    transition: rotate 200ms cubic-bezier(0.22, 1, 0.36, 1);
-  }
-
-  details.tech-notes::details-content {
-    transition: block-size 260ms cubic-bezier(0.22, 1, 0.36, 1), content-visibility 260ms, display 260ms;
-    transition-behavior: allow-discrete;
-  }
-}
-
-/* Native <dialog> theatre player with scroll containment and discrete entry/exit transitions */
+/* Native <dialog> theatre player with scroll containment */
 dialog.video-dialog {
   margin: auto;
   padding: 0;
@@ -116,7 +76,7 @@ dialog.video-dialog:modal {
 dialog.video-dialog::backdrop {
   overflow: hidden;
   overscroll-behavior: contain;
-  background-color: rgb(9 9 11 / 0.86);
+  background-color: rgb(6 6 5 / 0.88);
   backdrop-filter: blur(12px);
 }
 

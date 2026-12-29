@@ -1,420 +1,329 @@
-import { useEffect, useRef, useState } from 'react';
-import {
-  ArrowDownRight,
-  ArrowUp,
-  ArrowUpRight,
-  ChevronRight,
-  Download,
-  ExternalLink,
-} from 'lucide-react';
+import { useEffect, useMemo, useRef, useState } from 'react';
+import { ArrowUpRight } from 'lucide-react';
 import { PROFILE } from './data/profile';
-import { PROJECTS } from './data/projects';
-import { DemoVideo } from './components/DemoVideo';
+import { PROJECTS, type ProjectItem } from './data/projects';
 import { Fireflies } from './components/Fireflies';
+import { ProjectDetail } from './components/ProjectDetail';
 
-function Github({ className = 'h-4 w-4 shrink-0' }: { className?: string }) {
-  return (
-    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
-      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
-    </svg>
-  );
+interface PortalPosition {
+  left: string;
+  top: string;
 }
 
-const APPROACH = [
-  {
-    index: '01',
-    title: 'Zero-cost architectures first',
-    body: 'Instead of defaulting to paid APIs or SaaS plugins, I design around platform constraints: external AI JSON paste protocols ($0/mo), Supabase pg_cron on free hosting, and tag-encoded blog comments instead of paid review apps.',
-  },
-  {
-    index: '02',
-    title: 'Test failure modes, not happy paths',
-    body: 'The interesting engineering happens in ugly edge cases—outlier spikes in forecasting, captive portals fighting Cloudflare WARP, Shopify theme overwrites, and cross-tab sync conflicts.',
-  },
-  {
-    index: '03',
-    title: 'Honest about AI, accountable for the build',
-    body: 'AI writes most of my code. I don’t pretend otherwise. My value is specifying cleanly, catching broken edge cases, verifying live demos, and shipping a working v1 fast.',
-  },
-];
+const DESKTOP_POSITIONS: Record<string, PortalPosition> = {
+  decorin: { left: '4.5%', top: '56%' },
+  telemetry: { left: '23.5%', top: '63%' },
+  wifikeeper: { left: '41.5%', top: '39%' },
+  'diet-tracker': { left: '60.5%', top: '21%' },
+  manager: { left: '79.5%', top: '12%' },
+};
+
+interface ZoomState {
+  project: ProjectItem;
+  from: DOMRect;
+  expanded: boolean;
+}
+
+function getIdFromHash(): string | null {
+  if (typeof window === 'undefined') return null;
+  const raw = window.location.hash.replace(/^#/, '').trim();
+  if (!raw) return null;
+  return PROJECTS.some((p) => p.id === raw) ? raw : null;
+}
 
 export default function App() {
-  const headerRef = useRef<HTMLElement | null>(null);
+  const [activeId, setActiveId] = useState<string | null>(() => getIdFromHash());
+  const [zoom, setZoom] = useState<ZoomState | null>(null);
   const [firefliesOn, setFirefliesOn] = useState(() => {
     if (typeof window === 'undefined') return true;
     return !window.matchMedia('(prefers-reduced-motion: reduce)').matches;
   });
 
-  // Fallback for browsers without CSS container scroll-state queries
+  const zoomTimerRef = useRef<number | null>(null);
+
+  const activeIndex = useMemo(
+    () => (activeId ? PROJECTS.findIndex((p) => p.id === activeId) : -1),
+    [activeId]
+  );
+  const activeProject = activeIndex >= 0 ? PROJECTS[activeIndex] : null;
+
+  // Lock viewport scrollbars strictly on the main Firefly Liquid homepage
   useEffect(() => {
-    if (CSS.supports('container-type', 'scroll-state')) return;
-    const bar = headerRef.current;
-    if (!bar) return;
-
-    let lastY = window.scrollY;
-    const onScroll = () => {
-      const maxScroll = document.documentElement.scrollHeight - window.innerHeight;
-      const y = Math.max(0, Math.min(window.scrollY, maxScroll));
-      if (y === lastY) return;
-      bar.classList.toggle('is-hidden', y > lastY && y > bar.offsetHeight);
-      lastY = y;
+    const locked = !activeProject;
+    document.documentElement.classList.toggle('home-locked', locked);
+    document.body.classList.toggle('home-locked', locked);
+    return () => {
+      document.documentElement.classList.remove('home-locked');
+      document.body.classList.remove('home-locked');
     };
+  }, [activeProject]);
 
-    window.addEventListener('scroll', onScroll, { passive: true });
-    return () => window.removeEventListener('scroll', onScroll);
+  // Keep state synced with browser Back / Forward buttons
+  useEffect(() => {
+    const onHashChange = () => {
+      const id = getIdFromHash();
+      setActiveId(id);
+      if (id) window.scrollTo({ top: 0, behavior: 'auto' });
+    };
+    window.addEventListener('hashchange', onHashChange);
+    return () => window.removeEventListener('hashchange', onHashChange);
   }, []);
 
+  useEffect(() => {
+    return () => {
+      if (zoomTimerRef.current !== null) window.clearTimeout(zoomTimerRef.current);
+    };
+  }, []);
+
+  const navigateToProject = (id: string) => {
+    window.location.hash = id;
+    setActiveId(id);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const handleBackHome = () => {
+    if (window.location.hash) {
+      window.history.pushState('', document.title, window.location.pathname + window.location.search);
+    }
+    setActiveId(null);
+  };
+
+  const handleOpenWithZoom = (project: ProjectItem, el: HTMLElement) => {
+    if (zoom) return;
+    const prefersReduced = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const frame = el.querySelector('.portal-frame');
+    const fromRect = frame?.getBoundingClientRect();
+
+    if (prefersReduced || !fromRect) {
+      navigateToProject(project.id);
+      return;
+    }
+
+    setZoom({ project, from: fromRect, expanded: false });
+    window.requestAnimationFrame(() => {
+      window.requestAnimationFrame(() => {
+        setZoom((prev) => (prev ? { ...prev, expanded: true } : null));
+      });
+    });
+
+    zoomTimerRef.current = window.setTimeout(() => {
+      navigateToProject(project.id);
+      setZoom(null);
+      zoomTimerRef.current = null;
+    }, 430);
+  };
+
+  const targetZoomRect = useMemo(() => {
+    if (typeof window === 'undefined') {
+      return { left: 200, top: 88, width: 896, height: 504 };
+    }
+    const maxW = Math.min(896 - 40, window.innerWidth - 40);
+    const width = Math.max(280, maxW);
+    const height = (width * 9) / 16;
+    const left = (window.innerWidth - width) / 2;
+    const top = window.innerWidth >= 640 ? 96 : 88;
+    return { left, top, width, height };
+  }, [zoom]);
+
+  const toggleFireflies = () => setFirefliesOn((prev) => !prev);
+
   return (
-    <div id="top" className="relative min-h-screen text-zinc-100">
-      <Fireflies enabled={firefliesOn} />
+    <div id="top" className="relative min-h-dvh text-[#F3EFE4]">
+      <Fireflies enabled={firefliesOn} mode={activeProject ? 'ambient' : 'stream'} />
 
-      {/* Compact single-row sticky header (auto-hides on scroll down) */}
-      <header
-        ref={headerRef}
-        className="site-header border-b border-white/[0.06] bg-zinc-950/85 backdrop-blur-md"
-      >
-        <div className="mx-auto flex max-w-5xl items-center justify-between gap-4 px-5 py-3.5 md:px-8">
-          <a
-            href="#top"
-            className="text-sm font-semibold tracking-tight text-zinc-50 transition-colors hover:text-white"
-          >
-            {PROFILE.name}
-          </a>
+      {/* Ultra-light film grain */}
+      <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[3] opacity-[0.03]" />
 
-          <nav aria-label="Primary navigation" className="flex items-center gap-5 text-xs font-medium text-zinc-400 sm:gap-6">
-            <a href="#work" className="transition-colors hover:text-zinc-100">
-              Work
-            </a>
-            <a href="#approach" className="hidden transition-colors hover:text-zinc-100 sm:inline">
-              Approach
-            </a>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 text-zinc-200 transition-colors hover:text-white"
-            >
-              GitHub
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0 text-zinc-500" strokeWidth={1.75} />
-            </a>
-            <button
-              type="button"
-              onClick={() => setFirefliesOn((prev) => !prev)}
-              aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-              title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06] active:scale-[0.96]"
-            >
+      {!activeProject ? (
+        <div
+          className={`relative z-10 h-dvh w-full overflow-hidden transition-opacity duration-300 ${
+            zoom?.expanded ? 'opacity-0' : 'opacity-100'
+          }`}
+          style={{
+            background:
+              'radial-gradient(52% 46% at 24% 72%, rgba(242,201,76,0.055), transparent 72%), radial-gradient(48% 44% at 78% 28%, rgba(242,201,76,0.06), transparent 70%)',
+          }}
+        >
+          {/* Minimal top bar (zero bottom filler text) */}
+          <header className="relative z-30 flex items-center justify-between px-5 pt-5 sm:px-9 sm:pt-7">
+            <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.09em] text-[#E6E0CE]/80 uppercase">
               <span
-                className={
-                  firefliesOn
-                    ? 'h-1.5 w-1.5 rounded-full bg-amber-200 shadow-[0_0_8px_rgba(253,230,138,0.85)] transition-all duration-200'
-                    : 'h-1.5 w-1.5 rounded-full bg-zinc-600 transition-all duration-200'
-                }
+                aria-hidden="true"
+                className="h-1.5 w-1.5 rounded-full bg-[#F5D061] shadow-[0_0_10px_rgba(245,208,97,0.95)]"
               />
-            </button>
-          </nav>
-        </div>
-      </header>
+              <span>{PROFILE.name}</span>
+              <span className="hidden text-[#8E8A7C] sm:inline">{PROFILE.location}</span>
+            </div>
 
-      <main className="relative z-10">
-        {/* Editorial Hero + 5-Project Quick-Jump Index */}
-        <section className="mx-auto max-w-5xl px-5 pt-16 pb-14 md:px-8 md:pt-24 md:pb-20">
-          <p className="font-mono text-xs text-zinc-400">
-            {PROFILE.location.replace(', India', '')} · Open to Product &amp; Frontend Internships
-          </p>
-
-          <h1 className="mt-5 max-w-4xl text-4xl leading-[1.06] font-semibold tracking-[-0.035em] text-zinc-50 sm:text-5xl lg:text-[4rem]">
-            Building &amp; shipping real products{' '}
-            <span className="font-serif-accent text-[1.12em] font-normal italic tracking-normal text-amber-200/95">
-              fast
-            </span>{' '}
-            — under tight constraints.
-          </h1>
-
-          <p className="mt-6 max-w-xl text-base leading-relaxed text-zinc-400">
-            AI-assisted builds focused on zero-cost architecture, real debugging, and live browser
-            demos you can test without signing in.
-          </p>
-
-          <div className="mt-8 flex flex-wrap items-center gap-5">
-            <a
-              href="#work"
-              className="inline-flex items-center gap-2 rounded-lg bg-zinc-100 px-4 py-2.5 text-sm font-medium text-zinc-950 transition-all duration-150 ease-out hover:bg-white active:scale-[0.98]"
-            >
-              Explore work
-              <ArrowDownRight className="h-4 w-4 shrink-0" strokeWidth={1.75} />
-            </a>
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1.5 font-mono text-xs text-zinc-400 transition-colors hover:text-zinc-100"
-            >
-              <Github className="h-3.5 w-3.5 shrink-0" />
-              github.com/{PROFILE.handle}
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            </a>
-          </div>
-
-          {/* Minimal 5-project jump index */}
-          <nav
-            aria-label="Project index"
-            className="mt-14 divide-y divide-white/[0.06] border-y border-white/[0.08]"
-          >
-            {PROJECTS.map((project) => (
+            <div className="flex items-center gap-4">
               <a
-                key={project.id}
-                href={`#${project.id}`}
-                className="group flex items-center gap-4 px-2 py-3.5 transition-colors duration-150 hover:bg-white/[0.025] sm:gap-6 sm:px-3"
+                href={PROFILE.githubUrl}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-[#F5D061] uppercase transition-opacity hover:opacity-80"
               >
-                <span className="w-6 shrink-0 font-mono text-xs text-zinc-500 tabular-nums">
-                  {project.index}
-                </span>
-                <span className="w-28 shrink-0 text-sm font-medium text-zinc-100 sm:w-36">
-                  {project.title}
-                </span>
-                <span className="min-w-0 flex-1 truncate text-xs text-zinc-400 group-hover:text-zinc-300">
-                  {project.tagline}
-                </span>
-                <span className="hidden shrink-0 font-mono text-[11px] text-zinc-500 md:inline">
-                  {project.category}
-                </span>
-                <ArrowDownRight
-                  className="h-3.5 w-3.5 shrink-0 text-zinc-600 transition-colors group-hover:text-zinc-200"
-                  strokeWidth={1.75}
-                />
+                <span>GitHub</span>
+                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
               </a>
-            ))}
-          </nav>
-        </section>
+              <button
+                type="button"
+                onClick={toggleFireflies}
+                aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
+                title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
+                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
+              >
+                <span
+                  aria-hidden="true"
+                  className={
+                    firefliesOn
+                      ? 'h-1.5 w-1.5 rounded-full bg-[#F5D061] shadow-[0_0_8px_rgba(245,208,97,0.95)]'
+                      : 'h-1.5 w-1.5 rounded-full bg-[#5A5850]'
+                  }
+                />
+              </button>
+            </div>
+          </header>
 
-        {/* Full-width Video Gallery */}
-        <section id="work" className="mx-auto max-w-5xl px-5 py-8 md:px-8 md:py-12">
-          <div className="space-y-24 sm:space-y-28">
+          {/* Desktop Firefly Liquid canvas layout (100% fits in viewport, zero scrollbars) */}
+          <div className="hidden h-full w-full lg:block">
+            <h1
+              aria-hidden="true"
+              className="pointer-events-none absolute font-display font-extrabold leading-[0.86] tracking-[-0.04em] text-[#F3EFE4] select-none"
+              style={{
+                left: '3.6vw',
+                top: '11.5vh',
+                fontSize: 'clamp(64px, 8.8vw, 168px)',
+                textShadow: '0 22px 64px rgba(0,0,0,0.75)',
+              }}
+            >
+              {PROFILE.firstName}
+            </h1>
+
+            <div
+              aria-hidden="true"
+              className="pointer-events-none absolute font-display font-extrabold leading-[0.86] tracking-[-0.04em] text-[#F3EFE4] select-none"
+              style={{
+                right: '3.6vw',
+                bottom: '5.5vh',
+                fontSize: 'clamp(64px, 8.8vw, 168px)',
+                textShadow: '0 22px 64px rgba(0,0,0,0.75)',
+              }}
+            >
+              {PROFILE.lastName}
+            </div>
+
             {PROJECTS.map((project) => {
-              const primaryLink = project.links.find((l) => l.primary) ?? project.links[0];
-              const secondaryLink = project.links.find((l) => l !== primaryLink);
-              const isDownload = primaryLink?.label.toLowerCase().includes('download');
-
+              const pos = DESKTOP_POSITIONS[project.id] ?? { left: '40%', top: '40%' };
               return (
-                <article
+                <button
                   key={project.id}
-                  id={project.id}
-                  className="border-t border-white/[0.08] pt-10 first:border-t-0 first:pt-0"
+                  type="button"
+                  onClick={(e) => handleOpenWithZoom(project, e.currentTarget)}
+                  className="portal-trigger group absolute z-20 flex cursor-pointer flex-col gap-2 text-left transition-transform duration-300 ease-out hover:-translate-y-1.5 hover:scale-[1.03] focus-visible:outline-none"
+                  style={{
+                    left: pos.left,
+                    top: pos.top,
+                    width: 'clamp(192px, 16.5vw, 316px)',
+                  }}
                 >
-                  {/* Top Bar */}
-                  <div className="mb-5 flex flex-wrap items-end justify-between gap-4">
-                    <div className="min-w-0">
-                      <p className="font-mono text-[11px] text-zinc-500 tabular-nums">
-                        {project.index} · {project.category} · {project.badge}
-                      </p>
-                      <h2 className="mt-1.5 text-2xl font-semibold tracking-tight text-zinc-50 sm:text-3xl">
-                        {project.title}
-                      </h2>
-                      <p className="mt-1 text-sm text-zinc-400">{project.tagline}</p>
-                    </div>
-
-                    <div className="flex flex-wrap items-center gap-2">
-                      {primaryLink && (
-                        <a
-                          href={primaryLink.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg bg-zinc-100 px-3.5 py-2 text-xs font-medium text-zinc-950 transition-all duration-150 ease-out hover:bg-white active:scale-[0.98]"
-                        >
-                          {isDownload ? (
-                            <Download className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-                          ) : (
-                            <ExternalLink className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-                          )}
-                          {primaryLink.label}
-                        </a>
-                      )}
-                      {secondaryLink && (
-                        <a
-                          href={secondaryLink.href}
-                          target="_blank"
-                          rel="noreferrer"
-                          className="inline-flex items-center gap-1.5 rounded-lg border border-white/[0.10] px-3 py-2 text-xs font-medium text-zinc-300 transition-colors hover:border-white/25 hover:text-white active:scale-[0.98]"
-                        >
-                          <Github className="h-3.5 w-3.5 shrink-0" />
-                          Source
-                        </a>
-                      )}
-                    </div>
+                  <div className="portal-frame portal-card-shadow relative aspect-video w-full overflow-hidden rounded-xl bg-[#0E0E0C] transition-shadow duration-300">
+                    <img
+                      src={project.posterSrc}
+                      alt={project.title}
+                      className="h-full w-full object-cover transition-transform duration-500 ease-out group-hover:scale-[1.04]"
+                    />
                   </div>
-
-                  {/* Dominant Full-Width 16:9 Video Stage */}
-                  <DemoVideo
-                    src={project.videoSrc}
-                    poster={project.posterSrc}
-                    title={project.title}
-                    hasAudio={project.hasAudio}
-                  />
-
-                  {/* Caption & Metrics Strip */}
-                  <div className="grid gap-8 pt-6 lg:grid-cols-12 lg:items-start">
-                    <div className="lg:col-span-7">
-                      <p className="max-w-prose text-sm leading-relaxed text-zinc-300/90">
-                        {project.summary}
-                      </p>
-                      <p className="mt-3 font-mono text-[11px] text-zinc-500">
-                        {project.stack.join(' · ')}
-                      </p>
-                    </div>
-
-                    <dl className="grid grid-cols-3 divide-x divide-white/[0.08] lg:col-span-5">
-                      {project.metrics.map((metric) => (
-                        <div key={metric.label} className="px-3 first:pl-0 last:pr-0">
-                          <dt className="text-[11px] text-zinc-500">{metric.label}</dt>
-                          <dd className="mt-1 font-mono text-lg font-medium text-zinc-100 tabular-nums sm:text-xl">
-                            {metric.value}
-                          </dd>
-                        </div>
-                      ))}
-                    </dl>
+                  <div className="flex items-baseline justify-between gap-2 px-0.5 [text-shadow:0_2px_12px_rgba(0,0,0,0.95)]">
+                    <span className="text-[13px] font-semibold tracking-tight text-[#F3EFE4] transition-colors group-hover:text-[#F5D061]">
+                      {project.title}
+                    </span>
+                    <span className="font-mono text-[10px] tracking-wider text-[#F5D061]/85 uppercase tabular-nums">
+                      {project.index} · {project.category}
+                    </span>
                   </div>
-
-                  {/* On-Demand Engineering Breakdown */}
-                  <details className="tech-notes mt-6 border-t border-white/[0.06] pt-4">
-                    <summary className="inline-flex cursor-pointer items-center gap-2 text-xs font-medium text-zinc-400 select-none transition-colors hover:text-zinc-100">
-                      <ChevronRight className="notes-chevron h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-                      <span>Engineering notes &amp; honest status</span>
-                    </summary>
-
-                    <div className="grid gap-6 pt-5 pb-2 text-[13px] leading-relaxed sm:grid-cols-2">
-                      <div className="space-y-4">
-                        <div>
-                          <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                            Constraint
-                          </p>
-                          <p className="mt-1.5 text-zinc-300">{project.constraint}</p>
-                        </div>
-                        <div>
-                          <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                            Architecture
-                          </p>
-                          <p className="mt-1.5 text-zinc-300">{project.engineering}</p>
-                        </div>
-                      </div>
-
-                      <div className="space-y-4">
-                        <div>
-                          <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                            Current status
-                          </p>
-                          <p className="mt-1.5 text-zinc-400">{project.honestStatus}</p>
-                        </div>
-                        {project.formula && (
-                          <div className="border-l-2 border-amber-300/50 pl-3.5">
-                            <p className="font-mono text-[10px] font-medium uppercase tracking-wider text-zinc-500">
-                              {project.formula.label}
-                            </p>
-                            <code className="mt-1.5 block break-words font-mono text-xs text-zinc-200 tabular-nums">
-                              {project.formula.code}
-                            </code>
-                          </div>
-                        )}
-                      </div>
-                    </div>
-                  </details>
-                </article>
+                </button>
               );
             })}
           </div>
-        </section>
 
-        {/* Editorial Approach Section */}
-        <section id="approach" className="mx-auto mt-16 max-w-5xl border-t border-white/[0.08] px-5 py-20 md:px-8">
-          <div className="grid gap-10 lg:grid-cols-12 lg:gap-12">
-            <div className="lg:col-span-4">
-              <p className="font-mono text-xs uppercase tracking-wider text-zinc-500">
-                Approach
-              </p>
-              <h2 className="mt-3 text-2xl font-semibold leading-snug tracking-tight text-zinc-50">
-                Transparent about AI. Accountable for what ships.
-              </h2>
-            </div>
+          {/* Mobile / Tablet compact zero-scrollbar layout */}
+          <div className="flex h-[calc(100dvh-64px)] flex-col justify-center px-5 pb-6 lg:hidden">
+            <h1 className="font-display text-[clamp(2.4rem,10vw,4rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[#F3EFE4]">
+              {PROFILE.firstName}
+              <br />
+              {PROFILE.lastName}
+            </h1>
 
-            <div className="divide-y divide-white/[0.06] border-t border-white/[0.06] lg:col-span-8 lg:border-t-0">
-              {APPROACH.map((item) => (
-                <div
-                  key={item.index}
-                  className="grid gap-2 py-6 first:pt-6 sm:grid-cols-12 sm:gap-6 lg:first:pt-0"
+            <div className="mt-6 grid grid-cols-2 gap-3 sm:gap-4">
+              {PROJECTS.map((project, idx) => (
+                <button
+                  key={project.id}
+                  type="button"
+                  onClick={(e) => handleOpenWithZoom(project, e.currentTarget)}
+                  className={`portal-trigger group flex cursor-pointer flex-col gap-1.5 text-left ${
+                    idx === 4 ? 'col-span-2 mx-auto w-[62%] sm:w-[48%]' : ''
+                  }`}
                 >
-                  <span className="font-mono text-xs text-zinc-500 tabular-nums sm:col-span-2">
-                    {item.index}
-                  </span>
-                  <div className="sm:col-span-10">
-                    <h3 className="text-sm font-medium text-zinc-100">{item.title}</h3>
-                    <p className="mt-1.5 max-w-prose text-sm leading-relaxed text-zinc-400">
-                      {item.body}
-                    </p>
+                  <div className="portal-frame portal-card-shadow aspect-video w-full overflow-hidden rounded-lg bg-[#0E0E0C]">
+                    <img
+                      src={project.posterSrc}
+                      alt={project.title}
+                      className="h-full w-full object-cover"
+                    />
                   </div>
-                </div>
+                  <div className="flex items-baseline justify-between gap-1 px-0.5 [text-shadow:0_2px_10px_rgba(0,0,0,0.95)]">
+                    <span className="truncate text-xs font-semibold text-[#F3EFE4]">
+                      {project.title}
+                    </span>
+                    <span className="shrink-0 font-mono text-[10px] text-[#F5D061]/85 tabular-nums">
+                      {project.index}
+                    </span>
+                  </div>
+                </button>
               ))}
             </div>
           </div>
-        </section>
-      </main>
+        </div>
+      ) : (
+        <ProjectDetail
+          project={activeProject}
+          prevProject={PROJECTS[(activeIndex - 1 + PROJECTS.length) % PROJECTS.length]}
+          nextProject={PROJECTS[(activeIndex + 1) % PROJECTS.length]}
+          firefliesOn={firefliesOn}
+          onToggleFireflies={toggleFireflies}
+          onBack={handleBackHome}
+          onSelectProject={navigateToProject}
+        />
+      )}
 
-      {/* Quiet Footer */}
-      <footer className="relative z-10 border-t border-white/[0.08]">
-        <div className="mx-auto flex max-w-5xl flex-col gap-4 px-5 py-10 text-xs text-zinc-400 sm:flex-row sm:items-center sm:justify-between md:px-8">
-          <p>
-            <span className="font-medium text-zinc-200">{PROFILE.name}</span> · {PROFILE.location}
-          </p>
-
-          <div className="flex flex-wrap items-center gap-5">
-            <a
-              href={PROFILE.githubUrl}
-              target="_blank"
-              rel="noreferrer"
-              className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
-            >
-              GitHub
-              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            </a>
-            {PROFILE.email && (
-              <a
-                href={`mailto:${PROFILE.email}`}
-                className="transition-colors hover:text-zinc-100"
-              >
-                Email
-              </a>
-            )}
-            {PROFILE.xUrl && (
-              <a
-                href={PROFILE.xUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
-              >
-                X
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              </a>
-            )}
-            {PROFILE.linkedinUrl && (
-              <a
-                href={PROFILE.linkedinUrl}
-                target="_blank"
-                rel="noreferrer"
-                className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
-              >
-                LinkedIn
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-              </a>
-            )}
-            <a
-              href="#top"
-              className="inline-flex items-center gap-1 transition-colors hover:text-zinc-100"
-            >
-              Back to top
-              <ArrowUp className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
-            </a>
+      {/* Shared-element zoom-in transition layer */}
+      {zoom && (
+        <div
+          aria-hidden="true"
+          className="pointer-events-none fixed inset-0 z-50 transition-colors duration-400"
+          style={{
+            backgroundColor: zoom.expanded ? 'rgba(6, 6, 5, 0.96)' : 'rgba(6, 6, 5, 0)',
+          }}
+        >
+          <div
+            className="portal-card-shadow absolute overflow-hidden rounded-xl bg-[#0E0E0C]"
+            style={{
+              left: zoom.expanded ? targetZoomRect.left : zoom.from.left,
+              top: zoom.expanded ? targetZoomRect.top : zoom.from.top,
+              width: zoom.expanded ? targetZoomRect.width : zoom.from.width,
+              height: zoom.expanded ? targetZoomRect.height : zoom.from.height,
+              transition:
+                'left 420ms cubic-bezier(0.22, 1, 0.36, 1), top 420ms cubic-bezier(0.22, 1, 0.36, 1), width 420ms cubic-bezier(0.22, 1, 0.36, 1), height 420ms cubic-bezier(0.22, 1, 0.36, 1)',
+            }}
+          >
+            <img
+              src={zoom.project.posterSrc}
+              alt=""
+              className="h-full w-full object-cover"
+            />
           </div>
         </div>
-      </footer>
+      )}
     </div>
   );
 }
