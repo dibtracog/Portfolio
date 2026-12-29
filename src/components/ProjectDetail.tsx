@@ -1,4 +1,4 @@
-import { ArrowLeft, ArrowRight, ArrowUp, Download, ExternalLink } from 'lucide-react';
+import { ArrowLeft, ArrowRight, ArrowUp, ArrowUpRight, Download, ExternalLink } from 'lucide-react';
 import { PROFILE } from '../data/profile';
 import type { ProjectItem } from '../data/projects';
 import { DemoVideo } from './DemoVideo';
@@ -18,6 +18,7 @@ interface ProjectDetailProps {
   firefliesOn: boolean;
   onToggleFireflies: () => void;
   onBack: () => void;
+  onOpenAbout: () => void;
   onSelectProject: (id: string) => void;
 }
 
@@ -28,6 +29,7 @@ export function ProjectDetail({
   firefliesOn,
   onToggleFireflies,
   onBack,
+  onOpenAbout,
   onSelectProject,
 }: ProjectDetailProps) {
   const primaryLink = project.links.find((l) => l.primary) ?? project.links[0];
@@ -52,21 +54,30 @@ export function ProjectDetail({
             <span className="text-[#F5D061]">{project.index}</span> / 05
           </span>
 
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3 sm:gap-4">
+            <button
+              type="button"
+              onClick={onOpenAbout}
+              className="hidden cursor-pointer font-mono text-xs text-[#E4DFCE] transition-colors hover:text-[#F5D061] sm:inline"
+            >
+              About
+            </button>
             <a
               href={PROFILE.githubUrl}
               target="_blank"
               rel="noreferrer"
-              className="hidden font-mono text-[11px] text-[#B8B3A2] transition-colors hover:text-[#F5D061] sm:inline"
+              className="inline-flex items-center gap-1.5 rounded-lg border border-[#F5D061]/35 bg-[#F5D061]/[0.08] px-3 py-1.5 font-mono text-xs font-medium text-[#F5D061] transition-colors hover:bg-[#F5D061] hover:text-[#060605] sm:text-sm"
             >
-              GitHub
+              <GithubIcon className="h-3.5 w-3.5 shrink-0 sm:h-4 sm:w-4" />
+              <span>GitHub</span>
+              <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={2} />
             </a>
             <button
               type="button"
               onClick={onToggleFireflies}
               aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
               title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-              className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
+              className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
             >
               <span
                 aria-hidden="true"
@@ -149,11 +160,11 @@ export function ProjectDetail({
 
           <dl className="grid grid-cols-3 divide-x divide-white/[0.08] md:col-span-5">
             {project.metrics.map((m) => (
-              <div key={m.label} className="px-3 first:pl-0 last:pr-0">
-                <dt className="font-mono text-[10px] text-[#8E8A7C] uppercase">
+              <div key={m.label} className="min-w-0 px-2.5 first:pl-0 last:pr-0 sm:px-3">
+                <dt className="truncate font-mono text-[10px] text-[#8E8A7C] uppercase">
                   {m.label}
                 </dt>
-                <dd className="mt-1 font-mono text-lg font-medium text-[#F3EFE4] tabular-nums">
+                <dd className="mt-1 whitespace-nowrap font-mono text-sm font-medium text-[#F3EFE4] tabular-nums sm:text-base md:text-[17px]">
                   {m.value}
                 </dd>
               </div>

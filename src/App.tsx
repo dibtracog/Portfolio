@@ -4,6 +4,15 @@ import { PROFILE } from './data/profile';
 import { PROJECTS, type ProjectItem } from './data/projects';
 import { Fireflies } from './components/Fireflies';
 import { ProjectDetail } from './components/ProjectDetail';
+import { AboutPage } from './components/AboutPage';
+
+function GithubIcon({ className = 'h-4 w-4 shrink-0' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" className={className}>
+      <path d="M12 2C6.477 2 2 6.484 2 12.017c0 4.425 2.865 8.18 6.839 9.504.5.092.682-.217.682-.483 0-.237-.008-.868-.013-1.703-2.782.605-3.369-1.343-3.369-1.343-.454-1.158-1.11-1.466-1.11-1.466-.908-.62.069-.608.069-.608 1.003.07 1.53 1.032 1.53 1.032.892 1.53 2.341 1.088 2.91.832.092-.647.35-1.088.636-1.338-2.22-.253-4.555-1.113-4.555-4.951 0-1.093.39-1.988 1.029-2.688-.103-.253-.446-1.272.098-2.65 0 0 .84-.27 2.75 1.026A9.564 9.564 0 0 1 12 6.844a9.59 9.59 0 0 1 2.504.337c1.909-1.296 2.747-1.027 2.747-1.027.546 1.379.202 2.398.1 2.651.64.7 1.028 1.595 1.028 2.688 0 3.848-2.339 4.695-4.566 4.943.359.309.678.92.678 1.855 0 1.338-.012 2.419-.012 2.747 0 .268.18.58.688.482A10.019 10.019 0 0 0 22 12.017C22 6.484 17.522 2 12 2Z" />
+    </svg>
+  );
+}
 
 interface PortalPosition {
   left: string;
@@ -24,15 +33,18 @@ interface ZoomState {
   expanded: boolean;
 }
 
-function getIdFromHash(): string | null {
-  if (typeof window === 'undefined') return null;
+type RouteView = 'home' | 'about' | string;
+
+function getRouteFromHash(): RouteView {
+  if (typeof window === 'undefined') return 'home';
   const raw = window.location.hash.replace(/^#/, '').trim();
-  if (!raw) return null;
-  return PROJECTS.some((p) => p.id === raw) ? raw : null;
+  if (!raw) return 'home';
+  if (raw === 'about') return 'about';
+  return PROJECTS.some((p) => p.id === raw) ? raw : 'home';
 }
 
 export default function App() {
-  const [activeId, setActiveId] = useState<string | null>(() => getIdFromHash());
+  const [route, setRoute] = useState<RouteView>(() => getRouteFromHash());
   const [zoom, setZoom] = useState<ZoomState | null>(null);
   const [firefliesOn, setFirefliesOn] = useState(() => {
     if (typeof window === 'undefined') return true;
@@ -41,29 +53,30 @@ export default function App() {
 
   const zoomTimerRef = useRef<number | null>(null);
 
+  const isAbout = route === 'about';
   const activeIndex = useMemo(
-    () => (activeId ? PROJECTS.findIndex((p) => p.id === activeId) : -1),
-    [activeId]
+    () => (route !== 'home' && route !== 'about' ? PROJECTS.findIndex((p) => p.id === route) : -1),
+    [route]
   );
   const activeProject = activeIndex >= 0 ? PROJECTS[activeIndex] : null;
+  const isHome = !isAbout && !activeProject;
 
   // Lock viewport scrollbars strictly on the main Firefly Liquid homepage
   useEffect(() => {
-    const locked = !activeProject;
-    document.documentElement.classList.toggle('home-locked', locked);
-    document.body.classList.toggle('home-locked', locked);
+    document.documentElement.classList.toggle('home-locked', isHome);
+    document.body.classList.toggle('home-locked', isHome);
     return () => {
       document.documentElement.classList.remove('home-locked');
       document.body.classList.remove('home-locked');
     };
-  }, [activeProject]);
+  }, [isHome]);
 
   // Keep state synced with browser Back / Forward buttons
   useEffect(() => {
     const onHashChange = () => {
-      const id = getIdFromHash();
-      setActiveId(id);
-      if (id) window.scrollTo({ top: 0, behavior: 'auto' });
+      const next = getRouteFromHash();
+      setRoute(next);
+      if (next !== 'home') window.scrollTo({ top: 0, behavior: 'auto' });
     };
     window.addEventListener('hashchange', onHashChange);
     return () => window.removeEventListener('hashchange', onHashChange);
@@ -77,7 +90,13 @@ export default function App() {
 
   const navigateToProject = (id: string) => {
     window.location.hash = id;
-    setActiveId(id);
+    setRoute(id);
+    window.scrollTo({ top: 0, behavior: 'auto' });
+  };
+
+  const navigateToAbout = () => {
+    window.location.hash = 'about';
+    setRoute('about');
     window.scrollTo({ top: 0, behavior: 'auto' });
   };
 
@@ -85,7 +104,7 @@ export default function App() {
     if (window.location.hash) {
       window.history.pushState('', document.title, window.location.pathname + window.location.search);
     }
-    setActiveId(null);
+    setRoute('home');
   };
 
   const handleOpenWithZoom = (project: ProjectItem, el: HTMLElement) => {
@@ -129,12 +148,12 @@ export default function App() {
 
   return (
     <div id="top" className="relative min-h-dvh text-[#F3EFE4]">
-      <Fireflies enabled={firefliesOn} mode={activeProject ? 'ambient' : 'stream'} />
+      <Fireflies enabled={firefliesOn} mode={isHome ? 'stream' : 'ambient'} />
 
       {/* Ultra-light film grain */}
       <div aria-hidden="true" className="film-grain pointer-events-none fixed inset-0 z-[3] opacity-[0.03]" />
 
-      {!activeProject ? (
+      {isHome && (
         <div
           className={`relative z-10 h-dvh w-full overflow-hidden transition-opacity duration-300 ${
             zoom?.expanded ? 'opacity-0' : 'opacity-100'
@@ -146,31 +165,45 @@ export default function App() {
         >
           {/* Minimal top bar (zero bottom filler text) */}
           <header className="relative z-30 flex items-center justify-between px-5 pt-5 sm:px-9 sm:pt-7">
-            <div className="flex items-center gap-2.5 font-mono text-[11px] tracking-[0.09em] text-[#E6E0CE]/80 uppercase">
+            <button
+              type="button"
+              onClick={navigateToAbout}
+              className="inline-flex cursor-pointer items-center gap-2.5 font-mono text-[11px] tracking-[0.09em] text-[#E6E0CE]/85 uppercase transition-colors hover:text-[#F5D061]"
+            >
               <span
                 aria-hidden="true"
                 className="h-1.5 w-1.5 rounded-full bg-[#F5D061] shadow-[0_0_10px_rgba(245,208,97,0.95)]"
               />
               <span>{PROFILE.name}</span>
               <span className="hidden text-[#8E8A7C] sm:inline">{PROFILE.location}</span>
-            </div>
+            </button>
 
-            <div className="flex items-center gap-4">
+            <div className="flex items-center gap-3 sm:gap-5">
+              <button
+                type="button"
+                onClick={navigateToAbout}
+                className="cursor-pointer font-mono text-xs tracking-[0.06em] text-[#E4DFCE] uppercase transition-colors hover:text-[#F5D061] sm:text-[13px]"
+              >
+                About
+              </button>
+
               <a
                 href={PROFILE.githubUrl}
                 target="_blank"
                 rel="noreferrer"
-                className="inline-flex items-center gap-1 font-mono text-[11px] tracking-[0.08em] text-[#F5D061] uppercase transition-opacity hover:opacity-80"
+                className="inline-flex items-center gap-2 rounded-lg border border-[#F5D061]/40 bg-[#F5D061]/[0.09] px-3.5 py-1.5 font-mono text-xs font-medium tracking-[0.04em] text-[#F5D061] transition-colors hover:bg-[#F5D061] hover:text-[#060605] sm:px-4 sm:py-2 sm:text-sm"
               >
+                <GithubIcon className="h-4 w-4 shrink-0" />
                 <span>GitHub</span>
-                <ArrowUpRight className="h-3.5 w-3.5 shrink-0" strokeWidth={1.75} />
+                <ArrowUpRight className="h-4 w-4 shrink-0" strokeWidth={2} />
               </a>
+
               <button
                 type="button"
                 onClick={toggleFireflies}
                 aria-label={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
                 title={firefliesOn ? 'Pause fireflies' : 'Show fireflies'}
-                className="flex h-7 w-7 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
+                className="flex h-8 w-8 cursor-pointer items-center justify-center rounded-md transition-colors hover:bg-white/[0.06]"
               >
                 <span
                   aria-hidden="true"
@@ -247,7 +280,7 @@ export default function App() {
           </div>
 
           {/* Mobile / Tablet compact zero-scrollbar layout */}
-          <div className="flex h-[calc(100dvh-64px)] flex-col justify-center px-5 pb-6 lg:hidden">
+          <div className="flex h-[calc(100dvh-72px)] flex-col justify-center px-5 pb-6 lg:hidden">
             <h1 className="font-display text-[clamp(2.4rem,10vw,4rem)] leading-[0.9] font-extrabold tracking-[-0.04em] text-[#F3EFE4]">
               {PROFILE.firstName}
               <br />
@@ -284,7 +317,18 @@ export default function App() {
             </div>
           </div>
         </div>
-      ) : (
+      )}
+
+      {isAbout && (
+        <AboutPage
+          firefliesOn={firefliesOn}
+          onToggleFireflies={toggleFireflies}
+          onBack={handleBackHome}
+          onSelectProject={navigateToProject}
+        />
+      )}
+
+      {activeProject && (
         <ProjectDetail
           project={activeProject}
           prevProject={PROJECTS[(activeIndex - 1 + PROJECTS.length) % PROJECTS.length]}
@@ -292,6 +336,7 @@ export default function App() {
           firefliesOn={firefliesOn}
           onToggleFireflies={toggleFireflies}
           onBack={handleBackHome}
+          onOpenAbout={navigateToAbout}
           onSelectProject={navigateToProject}
         />
       )}
