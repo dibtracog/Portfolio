@@ -41,13 +41,13 @@ export const PROJECTS: ProjectItem[] = [
     category: 'Commercial E-Commerce',
     badge: '175+ Commits',
     summary:
-      'Built for a Jaipur home-decor store initiative. The live demo below reproduces the storefront, Jaipur city pincode gate, moderated reviews, and live SHA-256 UPI QR checkout without taking real business orders.',
+      'Live Shopify Online Store 2.0 storefront built for DecorIn, a Jaipur home-decor initiative. Includes the Jaipur city pincode gate, zero-app moderated reviews, and a deterministic SHA-256 UPI QR checkout flow.',
     constraint:
       'Shopify Checkout Rules require Shopify Plus, and review/UPI apps charge recurring fees that kill early margins.',
     engineering:
       'Built deterministic SHA-256 payment references tied to cart contents, paired theme-side pincode locks (302001–302044) with local-delivery zones and a fallback lead form, and stored moderated reviews as tag-encoded blog comments.',
     honestStatus:
-      'Real theme & interactive demo; pre-launch business initiative (do not claim verified sales or payment reconciliation).',
+      'Live pre-launch Shopify storefront; real theme and operations work without claiming verified customer sales or revenue.',
     formula: {
       label: 'UPI Payment Reference Formula',
       code: 'DI + YYMMDD + "-" + sha256(cartToken + ":" + totalInPaise + ":" + itemCount)[:6].upper()',
@@ -57,13 +57,12 @@ export const PROJECTS: ProjectItem[] = [
       { label: 'Catalogue items', value: '25' },
       { label: 'Paid Shopify apps', value: '0' },
     ],
-    stack: ['Shopify 2.0', 'Liquid', 'JavaScript', 'Web Crypto SHA-256', 'React + TS Demo'],
+    stack: ['Shopify 2.0', 'Liquid', 'JavaScript', 'CSS', 'Private UPI QR App', 'Python CSV'],
     videoSrc: '/videos/decorin.mp4',
     posterSrc: '/videos/decorin-poster.jpg',
     links: [
-      { label: 'Try Live Demo', href: 'https://decorin-demo.vercel.app', primary: true },
+      { label: 'Visit Live Storefront', href: 'https://decorinofficial.myshopify.com/', primary: true },
       { label: 'Shopify Theme Repo', href: 'https://github.com/dibtracog/Decorin' },
-      { label: 'Demo Repo', href: 'https://github.com/dibtracog/Decorin-Demo' },
     ],
   },
   {

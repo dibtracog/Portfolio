@@ -3,7 +3,7 @@
 High-craft showcase of 5 shipped builds, 4 live zero-login browser demos, 1 native Windows release, and embedded walkthrough videos — honest about AI-assisted development, focused on real constraints, zero-cost architectures, and edge-case debugging.
 
 ## Featured Builds
-1. **[DecorIn Demo](https://decorin-demo.vercel.app)** — Standalone demo of the Shopify 2.0 theme ([`dibtracog/Decorin`](https://github.com/dibtracog/Decorin) · [`dibtracog/Decorin-Demo`](https://github.com/dibtracog/Decorin-Demo))
+1. **[DecorIn](https://decorinofficial.myshopify.com/)** — Live Shopify Online Store 2.0 storefront ([`dibtracog/Decorin`](https://github.com/dibtracog/Decorin))
 2. **[Telemetry](https://telemetry-puce-two.vercel.app)** — Browser WASM prediction engine with seeded benchmarks ([`dibtracog/telemetry`](https://github.com/dibtracog/telemetry))
 3. **[WifiKeeper](https://github.com/dibtracog/WifiKeeper/releases/latest)** — Zero-install Windows C# tray app ([`dibtracog/WifiKeeper`](https://github.com/dibtracog/WifiKeeper))
 4. **[Diet-Tracker Demo](https://diet-tracker-demo.vercel.app)** — Login-free zero-AI-cost nutrition PWA ([`dibtracog/Diet-Tracker`](https://github.com/dibtracog/Diet-Tracker))
